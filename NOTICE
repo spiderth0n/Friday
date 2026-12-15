@@ -1,11 +1,26 @@
-Ultron (Open Ultron)
+Friday
+Copyright 2026 Friday contributors (https://github.com/spiderth0n/Friday)
+
+Friday is a modified version (a derivative work) of Open Ultron, which is itself
+a derivative of OpenJarvis. All three are licensed under the Apache License,
+Version 2.0. The full licence text is in the LICENSE file, as required.
+
+----------------------------------------------------------------------------
+Open Ultron
+----------------------------------------------------------------------------
+Open Ultron ("OpenUltron")
 Copyright 2026 Nitish (https://github.com/codeWithNitish01)
+https://github.com/codeWithNitish01/OpenUltron
+Friday is based on commit 62a4d63 ("style: ruff format the voice check size
+guards (#44)").
 
-This software is a derivative work based on OpenJarvis
+Open Ultron is itself a derivative work based on OpenJarvis
 (https://github.com/open-jarvis/OpenJarvis), used under the Apache License,
-Version 2.0. The Apache License and the original copyright notices are retained
-in the LICENSE file, as required.
+Version 2.0.
 
+----------------------------------------------------------------------------
+OpenJarvis
+----------------------------------------------------------------------------
 OpenJarvis
 Copyright The OpenJarvis Authors and contributors.
 Developed at Hazy Research and the Scaling Intelligence Lab, Stanford University.
@@ -14,13 +29,55 @@ Herumb Shandilya, Hakki Orhun Akengin, Gabriel Bo, Andrew Park, Matthew Hart,
 Caia Costello, Chuan Li, Christopher Re and Azalia Mirhoseini.
 Paper: "OpenJarvis: Personal AI, On Personal Devices", arXiv:2605.17172.
 
-Open Ultron is an independent project and is not affiliated with or endorsed
-by the OpenJarvis authors or Stanford University.
+----------------------------------------------------------------------------
+Modifications made for Friday (Apache-2.0, section 4(b))
+----------------------------------------------------------------------------
+Friday differs from Open Ultron in these ways (the git history shows every
+change; the first commit is the unmodified Open Ultron snapshot):
 
+  * Renamed the user-facing product from "Ultron" to "Friday": web UI titles,
+    PWA manifest, voice prompts, CLI banner text, documentation. Internal
+    module names (the "ultron" Python package, "ultron" CLI, "ultron-free"
+    OmniRoute combo, OPENJARVIS_* and ULTRON_* environment variables, the
+    ~/.openjarvis data directory) are kept so existing behaviour is unchanged.
+    A "friday" command is added as an alias for "ultron".
+  * Added a configurable wake word, "Friday" by default (FRIDAY_WAKE_WORD for
+    the desktop listener, a Settings field in the web HUD): src/ultron/wake.py,
+    frontend/src/lib/wakeWord.ts and their tests.
+  * Added single-command deployment: the "friday" launcher script,
+    docker-compose.yml (+ GPU and audio overrides), .env.example, a
+    Makefile with "make up", and a Docker healthcheck / data volume.
+  * Made the Friday routes usable when served by the backend itself and behind
+    Docker: the served UI's origin is accepted by the CSRF check, and an
+    opt-in ULTRON_ALLOWED_HOSTS list was added for a trusted reverse proxy.
+  * Disabled Windows-only desktop control on other operating systems; it
+    previously raised an error on Linux/macOS and broke every voice reply there.
+  * Made the web HUD layout work on phone-sized screens.
+  * Renamed the Python distribution from "OpenJarvis" to "friday" (and
+    regenerated uv.lock accordingly).
+  * Removed: the Tauri desktop shell (desktop/ and frontend/src-tauri/, including
+    a 77 MB bundled Ollama binary and an updater that pointed at upstream
+    releases), the maintainers' CI/release/automation workflows, the
+    upstream funding link and donation QR code, CODEOWNERS, upstream banner and
+    demo images, render.yaml, and the tests that covered the removed release
+    workflows. Added a new CI workflow (.github/workflows/ci.yml).
+  * Rewrote README.md and added EULA.md (an end-user document only; the
+    source code stays under Apache-2.0).
+
+The original copyright notices, the Apache-2.0 LICENSE and the attribution
+above are retained. The upstream CHANGELOG.md is kept as history.
+
+Friday is an independent project. It is not affiliated with or endorsed by the
+authors of Open Ultron, the OpenJarvis authors, or Stanford University.
+
+----------------------------------------------------------------------------
+Third-party material carried over from Open Ultron
+----------------------------------------------------------------------------
 The humanoid look (frontend/public/sentinel) is built on the "Lee Perry-Smith"
 head scan by Lee Perry-Smith (Infinite Realities), licensed under Creative
 Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/), loaded
-from the three.js examples; it is reshaped into a featureless form.
+from the three.js examples (a CDN, so that view needs internet); it is
+reshaped into a featureless form.
 three.js is (c) the three.js authors, MIT License.
 
 Voice identification uses the WeSpeaker ResNet34 speaker model trained on
@@ -28,4 +85,7 @@ VoxCeleb (https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM),
 by the WeSpeaker authors (https://github.com/wenet-e2e/wespeaker), licensed
 under Creative Commons Attribution 4.0
 (https://creativecommons.org/licenses/by/4.0/). It is downloaded at first run
-and used unmodified.
+and used unmodified. No model files are stored in this repository.
+
+frontend/src/styles/shadcn.css keeps its original MIT copyright header
+(Copyright (c) 2023 shadcn).
