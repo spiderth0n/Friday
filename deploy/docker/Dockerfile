@@ -1,3 +1,9 @@
+# Friday image: React UI + Python server (+ the native Rust extension), one container.
+# Derived from Open Ultron's deploy/docker/Dockerfile (Apache-2.0); see NOTICE.
+#
+# Build from the repository root:  docker build -f deploy/docker/Dockerfile -t friday .
+# (docker compose does this for you: see ../../docker-compose.yml)
+#
 # Base images are pinned to an immutable digest (in addition to a human-readable
 # tag) so every build resolves the exact same layers — reproducible builds and
 # safe rollbacks (#563).
@@ -37,8 +43,11 @@ WORKDIR /app
 # separate layer from the source copy so dependency installs stay cached when
 # only application code changes.
 COPY pyproject.toml uv.lock README.md ./
+# Extras to install, space separated. "server" is the web UI + API (text chat, and voice
+# through the browser). Add "speech" for server-side speech-to-text (faster-whisper).
+ARG FRIDAY_EXTRAS="server"
 RUN pip install --no-cache-dir uv && \
-    uv export --frozen --no-dev --extra server --no-emit-project > requirements.txt && \
+    uv export --frozen --no-dev $(for e in $FRIDAY_EXTRAS; do printf -- '--extra %s ' "$e"; done) --no-emit-project > requirements.txt && \
     uv pip install --system --no-deps -r requirements.txt && \
     uv pip install --system --no-deps "maturin>=1.12.6,<2"
 
@@ -78,9 +87,15 @@ RUN groupadd --system --gid 10001 openjarvis && \
     useradd --system --uid 10001 --gid openjarvis \
         --create-home --home-dir /home/openjarvis openjarvis
 ENV HOME=/home/openjarvis
+# Friday keeps its config, memory and voice print in ~/.openjarvis; docker-compose mounts
+# a named volume here, so it must exist and belong to the unprivileged user.
+RUN mkdir -p /home/openjarvis/.openjarvis && chown -R openjarvis:openjarvis /home/openjarvis
 USER openjarvis
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
+    CMD ["python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
 
 # Keep `ultron` as the image entrypoint so Docker and Compose command overrides
 # remain subcommands (for example, `docker run IMAGE serve ...`). Platforms

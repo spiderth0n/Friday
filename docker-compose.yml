@@ -1,0 +1,83 @@
+# Friday: one command, three containers.
+#
+#   ./friday up            (or:  docker compose up -d --build)
+#
+#   friday       the Python server; it also serves the built React UI on port 8000
+#   ollama       the local model server (no ports published: only friday can reach it)
+#   ollama-pull  one-shot job that downloads $FRIDAY_MODEL into the ollama volume
+#
+# Settings come from .env (copy .env.example; ./friday up does that for you).
+# The UI is published on 127.0.0.1 only. For other devices use an SSH tunnel or an HTTPS
+# reverse proxy (see README.md, "Server mode").
+name: friday
+
+services:
+  friday:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        FRIDAY_EXTRAS: ${FRIDAY_EXTRAS:-server}
+    image: friday:local
+    command:
+      - serve
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --engine
+      - ollama
+      - --model
+      - ${FRIDAY_MODEL:-qwen3.5:2b}
+    ports:
+      - "127.0.0.1:${FRIDAY_PORT:-8000}:8000"
+    environment:
+      # The container listens on 0.0.0.0, so the server refuses to start without a key.
+      # Paste the same key into the web UI: Settings -> API key.
+      OPENJARVIS_API_KEY: ${FRIDAY_API_KEY:?FRIDAY_API_KEY is empty. Run ./friday up (it creates one) or set it in .env}
+      OLLAMA_HOST: http://ollama:11434
+      OMNIROUTE_LOCAL_FALLBACK: ${FRIDAY_MODEL:-qwen3.5:2b}
+      # Browser origins that may call Friday's routes (CSRF protection).
+      ULTRON_ALLOWED_ORIGINS: http://localhost:${FRIDAY_PORT:-8000},http://127.0.0.1:${FRIDAY_PORT:-8000}
+      ULTRON_ALLOWED_HOSTS: ${FRIDAY_ALLOWED_HOSTS:-}
+      FRIDAY_WAKE_WORD: ${FRIDAY_WAKE_WORD:-Friday}
+      ULTRON_CREATOR: ${ULTRON_CREATOR:-}
+      # Optional cloud models. Leave empty to stay fully local.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      OPENJARVIS_NO_UPDATE_CHECK: "1"
+    volumes:
+      - friday-data:/home/openjarvis/.openjarvis
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ollama:
+    # Pinned to a fixed version and digest for reproducible deployments.
+    image: ollama/ollama:0.30.10@sha256:bfc9c6d53cc6989aa5131a6fde6b162b2802d4d337657f3253b5f69579bddeee
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  ollama-pull:
+    image: ollama/ollama:0.30.10@sha256:bfc9c6d53cc6989aa5131a6fde6b162b2802d4d337657f3253b5f69579bddeee
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${FRIDAY_MODEL:-qwen3.5:2b}"]
+    restart: "no"
+
+volumes:
+  friday-data:
+  ollama-models:
