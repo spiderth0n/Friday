@@ -182,6 +182,7 @@ def test_ultron_brain_default_wiring_includes_optional_modules(monkeypatch) -> N
 
     monkeypatch.delenv("ULTRON_DISABLE_DESKTOP_CONTROL", raising=False)
     monkeypatch.delenv("ULTRON_DISABLE_BUGBOUNTY", raising=False)
+    monkeypatch.setattr(ultron_brain, "_is_windows", lambda: True)
 
     fake_desktop = SimpleNamespace(
         __name__="ultron.server.desktop_control",
@@ -198,11 +199,12 @@ def test_ultron_brain_default_wiring_includes_optional_modules(monkeypatch) -> N
 
 
 def test_browser_devtools_presses_real_f12_when_desktop_control_on(monkeypatch) -> None:
-    """Default: a real F12 in the Ultron Edge (keeps the page), no relaunch."""
-    from ultron.server import browser_control
+    """Default: a real F12 in the Friday Edge (keeps the page), no relaunch."""
+    from ultron.server import browser_control, ultron_brain
 
     monkeypatch.setattr(browser_control, "_last_f12", 0.0)
     monkeypatch.delenv("ULTRON_DISABLE_DESKTOP_CONTROL", raising=False)
+    monkeypatch.setattr(ultron_brain, "_is_windows", lambda: True)
     pressed: list[str] = []
     fake_desktop = SimpleNamespace(focus=lambda hwnd: True, press=pressed.append)
     monkeypatch.setitem(sys.modules, "ultron.server.desktop_control", fake_desktop)
@@ -220,3 +222,15 @@ def test_browser_devtools_presses_real_f12_when_desktop_control_on(monkeypatch) 
     assert result.startswith("Pressed F12")
     assert pressed == ["f12"]
     fake_worker._page.assert_called_once_with()  # brought to front, not relaunched
+
+
+def test_desktop_control_is_off_outside_windows(monkeypatch) -> None:
+    """Friday: the Windows-only desktop control must not load on Linux/macOS."""
+    from ultron.server import ultron_brain
+
+    monkeypatch.delenv("ULTRON_DISABLE_DESKTOP_CONTROL", raising=False)
+    monkeypatch.setattr(ultron_brain, "_is_windows", lambda: False)
+    assert ultron_brain.desktop_control_enabled() is False
+    assert "ultron.server.desktop_control" not in {
+        m.__name__ for m in ultron_brain._modules()
+    }

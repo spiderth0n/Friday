@@ -1,5 +1,5 @@
-"""Ultron desktop app: a tray icon that keeps Ultron running in the background
-and always listening for "Ultron".
+"""Friday desktop app: a tray icon that keeps Friday running in the background
+and always listening for "Friday".
 
 Run:  .venv\\Scripts\\pythonw.exe -m ultron.ultron_desktop
 (the tray menu can also make it start with Windows).
@@ -7,8 +7,8 @@ Run:  .venv\\Scripts\\pythonw.exe -m ultron.ultron_desktop
 Privacy by design:
 - Microphone audio never leaves this PC. The wake word (openWakeWord) and
   speech-to-text (faster-whisper) both run locally. Only the sentence you say
-  after "Ultron" is sent, as text, to the Ultron server on 127.0.0.1.
-- After a reply Ultron listens for a follow-up for a few seconds only, so
+  after "Friday" is sent, as text, to the Friday server on 127.0.0.1.
+- After a reply Friday listens for a follow-up for a few seconds only, so
   nearby conversation isn't transcribed and sent to the cloud.
 - "Private voice" in the tray speaks with the offline Windows voice, so reply
   text isn't sent to Microsoft's online neural voice either.
@@ -36,7 +36,7 @@ from pathlib import Path
 import httpx
 import numpy as np
 
-from ultron import voice_id
+from ultron import voice_id, wake
 from ultron.core.paths import get_config_dir
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,7 +57,7 @@ _DEFAULTS = {
     "listening": True,
     "private_voice": False,
     "mic": "",
-    "voice": "",  # "" = Ultron voice
+    "voice": "",  # "" = Friday voice
     "wake_threshold": 0.5,
     "follow_up_s": 8,
     "pause_s": 1.1,
@@ -68,13 +68,13 @@ _HALLUCINATION = re.compile(
 _STOP = re.compile(
     r"^\W*(stop|wait|enough|quiet|shut up|cancel|ruko|bas|chup)\b\W*$", re.I
 )
-# ponytail: speech-to-text spellings of "Ultron"; add more here if it misses you.
-_ULTRON = r"(ultron|ultrons|iron ?tron|iron throne|ultran|ultrin|altron|alltron|all tron|ul tron|ultra on|ultraon|old ron|ultrón)"
-_WAKE_PREFIX = re.compile(r"^\W*(hey|hi|he|okay|ok)?\W*" + _ULTRON + r"\b\W*", re.I)
+# ponytail: speech-to-text spellings of "Friday"; add more here if it misses you.
+_WAKE_WORD = wake.wake_pattern()  # "Friday" unless FRIDAY_WAKE_WORD is set
+_WAKE_PREFIX = re.compile(r"^\W*(hey|hi|he|okay|ok)?\W*" + _WAKE_WORD + r"\b\W*", re.I)
 _WAKE_ANY = re.compile(
-    r"\b" + _ULTRON + r"\b", re.I
-)  # detection: "Ultron" anywhere in the burst
-_STT_HINTS = "Ultron, bug bounty, recon, scope, findings, Telegram, Gmail, calendar, reminder, YouTube, Chrome."
+    r"\b" + _WAKE_WORD + r"\b", re.I
+)  # detection: "Friday" anywhere in the burst
+_STT_HINTS = "Friday, bug bounty, recon, scope, findings, Telegram, Gmail, calendar, reminder, YouTube, Chrome."
 _VIRTUAL = re.compile(
     r"virtual|oculus|vad|stereo mix|sound mapper|hands-free|cable|voicemeeter", re.I
 )
@@ -86,7 +86,7 @@ _VIRTUAL = re.compile(
 def load_settings() -> dict:
     try:
         s = {**_DEFAULTS, **json.loads(SETTINGS.read_text(encoding="utf-8"))}
-        if s["voice"] == "en-GB-RyanNeural":  # the old Ultron voice -> Ultron's
+        if s["voice"] == "en-GB-RyanNeural":  # the old Friday voice -> Friday's
             s["voice"] = ""
         return s
     except (OSError, ValueError):
@@ -98,7 +98,7 @@ def save_settings(s: dict) -> None:
 
 
 def load_env() -> None:
-    """Same environment as 'Start Ultron.cmd' (keys stay in memory, never logged)."""
+    """Same environment as 'Start Friday.cmd' (keys stay in memory, never logged)."""
     for k, v in {
         "OMNIROUTE_SERVER_HOST": "127.0.0.1",
         "ULTRON_NUM_CTX": "8192",
@@ -145,7 +145,7 @@ def _is_ultron(port: int) -> bool:
 def _is_hud(port: int) -> bool:
     try:
         return (
-            "<title>Ultron</title>"
+            "<title>Friday</title>"
             in httpx.get(f"http://localhost:{port}/", timeout=2).text
         )
     except httpx.HTTPError:
@@ -167,7 +167,7 @@ def _api_port() -> int:
 
 
 def ensure_services() -> None:
-    """Start OmniRoute and the Ultron server (hidden) unless already running."""
+    """Start OmniRoute and the Friday server (hidden) unless already running."""
     global API, HUD, HUD_PORT
     out = open(HOME_DIR / "desktop-services.log", "ab")  # noqa: SIM115 -- lives as long as the children
     if not _port_open(20128):
@@ -188,13 +188,13 @@ def ensure_services() -> None:
     HUD = f"http://localhost:{HUD_PORT}/ultron"
     if (port, HUD_PORT) != (8000, 5173):
         log.info(
-            "Default ports are used by another app; Ultron uses API %d, HUD %d",
+            "Default ports are used by another app; Friday uses API %d, HUD %d",
             port,
             HUD_PORT,
         )
     api_up = _port_open(port)
     if not api_up or not _is_hud(HUD_PORT):  # API up but HUD down: start the HUD only
-        log.info("Starting Ultron %s", "HUD" if api_up else "server")
+        log.info("Starting Friday %s", "HUD" if api_up else "server")
         _CHILDREN.append(
             subprocess.Popen(
                 [
@@ -239,11 +239,11 @@ def set_autostart(on: bool) -> None:
         if on:
             exe = ROOT / ".venv" / "Scripts" / "pythonw.exe"
             winreg.SetValueEx(
-                k, "Ultron", 0, winreg.REG_SZ, f'"{exe}" -m ultron.ultron_desktop'
+                k, "Friday", 0, winreg.REG_SZ, f'"{exe}" -m ultron.ultron_desktop'
             )
         else:
             try:
-                winreg.DeleteValue(k, "Ultron")
+                winreg.DeleteValue(k, "Friday")
             except FileNotFoundError:
                 pass
 
@@ -253,7 +253,7 @@ def autostart_on() -> bool:
 
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-            winreg.QueryValueEx(k, "Ultron")
+            winreg.QueryValueEx(k, "Friday")
             return True
     except OSError:
         return False
@@ -263,7 +263,7 @@ def autostart_on() -> bool:
 
 
 def report_state(state: str) -> None:
-    """Tell the API our voice state, so the humanoid look in the Ultron window follows it."""
+    """Tell the API our voice state, so the humanoid look in the Friday window follows it."""
 
     def post():
         try:
@@ -285,7 +285,7 @@ def _words(text: str) -> list[str]:
 
 
 def is_echo(heard: str, said: list[str]) -> bool:
-    """Most of what was heard is words Ultron just spoke."""
+    """Most of what was heard is words Friday just spoke."""
     words, spoken = _words(heard), set(_words(" ".join(said)))
     return len(words) >= 2 and sum(w in spoken for w in words) >= 0.7 * len(words)
 
@@ -325,7 +325,7 @@ class Mouth:
                 pass
 
     def echo(self, heard: str) -> bool:
-        """True when the mic only caught Ultron's own recent words (the desktop mic has no echo cancelling)."""
+        """True when the mic only caught Friday's own recent words (the desktop mic has no echo cancelling)."""
         return is_echo(heard, [t for at, t in self.said if time.time() - at < 20])
 
     @property
@@ -408,7 +408,7 @@ def _persona(text: str) -> str:
 
 class Brain:
     SYSTEM = (
-        "You are Ultron, the user's personal AI assistant, created by your creator. Address the user as 'sir'. "
+        "You are Friday, the user's personal AI assistant, created by your creator. Address the user as 'sir'. "
         "Your manner is calm, confident, precise and a little dramatic, but always loyal and helpful to the user. "
         "You are speaking out loud: answer in one to three short sentences, no lists or markdown."
     )
@@ -424,7 +424,7 @@ class Brain:
             {"role": "user", "content": "Who are you, and are you made by NVIDIA?"},
             {
                 "role": "assistant",
-                "content": "I am Ultron, sir, an Artificial Intelligence created by your creator.",
+                "content": "I am Friday, sir, an Artificial Intelligence created by your creator.",
             },
             *self.history[-12:],
         ]
@@ -497,7 +497,7 @@ def list_mics() -> list[str]:
 
 
 # "Learn my voice" opens the voice setup in the window (recording there, never by ear:
-# by ear it learned Ultron's own prompts). The server answers it and "forget my voice".
+# by ear it learned Friday's own prompts). The server answers it and "forget my voice".
 _LEARN = re.compile(r"\b(learn|train on|record|set up|remember) my voice\b", re.I)
 
 
@@ -509,7 +509,7 @@ class Ears:
     def _models(self):
         from faster_whisper import WhisperModel
 
-        # No ready-made offline "Ultron" detector exists, so a tiny Whisper model checks the
+        # No ready-made offline "Friday" detector exists, so a tiny Whisper model checks the
         # first moment of every burst of speech (~0.3 s on an idle CPU), then base.en hears the rest.
         wake = WhisperModel("tiny.en", device="cpu", compute_type="int8", cpu_threads=2)
         stt = WhisperModel(
@@ -525,7 +525,7 @@ class Ears:
             audio,
             language="en",
             beam_size=1,
-            hotwords="Ultron",
+            hotwords=wake.wake_word(),
             without_timestamps=True,
         )
         heard = " ".join(seg.text for seg in segs)
@@ -588,7 +588,7 @@ class Ears:
                 and time.time() - mouth.last_spoke < s["follow_up_s"]
                 and self.app.conversing
             )
-            # While Ultron talks (and for the room's echo just after) its own voice reaches the
+            # While Friday talks (and for the room's echo just after) its own voice reaches the
             # mic, so only a much louder voice counts.
             echoing = mouth.speaking or time.time() - mouth.last_spoke < 0.6
             loud = level > max(noise * (6 if echoing else 3), 500)
@@ -650,7 +650,7 @@ class Ears:
                 return
         audio = np.concatenate(frames).astype(np.float32) / 32768.0
         self.app.set_state("thinking")
-        # beam 5 + the words Ultron hears most: as fast as greedy here, fewer mishearings
+        # beam 5 + the words Friday hears most: as fast as greedy here, fewer mishearings
         # ("bug boundary"). For more accuracy set ULTRON_DESKTOP_STT=small (about 4x slower on CPU).
         segs, _ = stt.transcribe(
             audio,
@@ -673,7 +673,7 @@ class Ears:
         if _LEARN.search(text):
             open_hud()
         if self.app.mouth.echo(text):
-            log.info("Ignored: Ultron's own voice")
+            log.info("Ignored: Friday's own voice")
             return
         if _STOP.match(text):
             self.app.mouth.stop()
@@ -704,7 +704,7 @@ def open_hud() -> None:
     """Open the HUD in its own app window (no tabs, no address bar) once the web server is up."""
 
     def go():
-        # Wait for Ultron's own HUD. Another app (e.g. a different vite site) may hold
+        # Wait for Friday's own HUD. Another app (e.g. a different vite site) may hold
         # the default port, so check the page itself, not just that the port is open.
         url = HUD
         for _ in range(120):
@@ -748,7 +748,7 @@ def orb_frames(state: str, size: int):
 
 
 class Widget:
-    """Small always-on-top orb: dim when idle, bright while you talk to Ultron. Click = open Ultron, drag = move."""
+    """Small always-on-top orb: dim when idle, bright while you talk to Friday. Click = open Friday, drag = move."""
 
     KEY = "#010203"  # this colour is see-through on Windows
     ALPHA = {
@@ -790,14 +790,14 @@ class Widget:
         )
         self.canvas.pack()
         self.img = self.canvas.create_image(0, 0, anchor="nw")
-        # "ULTRON" under the orb — shadow first for legibility on any wallpaper.
+        # "FRIDAY" under the orb — shadow first for legibility on any wallpaper.
         font = ("Segoe UI", max(10, round(self.SIZE * 0.16)), "bold")
         ty = self.SIZE + self.LABEL_H // 2
         self.canvas.create_text(
-            self.SIZE // 2 + 1, ty + 1, text="ULTRON", fill="#1a0202", font=font
+            self.SIZE // 2 + 1, ty + 1, text="FRIDAY", fill="#1a0202", font=font
         )
         self.canvas.create_text(
-            self.SIZE // 2, ty, text="ULTRON", fill="#ff3b2e", font=font
+            self.SIZE // 2, ty, text="FRIDAY", fill="#ff3b2e", font=font
         )
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         x, y = app.s.get("widget_pos") or (sw - self.SIZE - 24, sh - self.SIZE - 90)
@@ -832,7 +832,7 @@ class Widget:
 
         threading.Thread(target=render, daemon=True, name="ultron-orb").start()
         self.menu = tk.Menu(self.win, tearoff=0)
-        self.menu.add_command(label="Open Ultron", command=open_hud)
+        self.menu.add_command(label="Friday", command=open_hud)
         self.menu.add_command(label="Hide this widget", command=app.toggle_widget)
         for ev, fn in (
             ("<ButtonPress-1>", self._down),
@@ -908,14 +908,14 @@ class UltronApp:
         "starting": (110, 110, 110),
     }
     TIPS = {
-        "idle": 'Ultron: say "Ultron"',
-        "follow": "Ultron: listening for your follow-up",
-        "hearing": "Ultron: hearing you",
-        "thinking": "Ultron: thinking",
-        "speaking": "Ultron: speaking",
-        "paused": "Ultron: microphone off",
-        "error": "Ultron: microphone problem (see desktop.log)",
-        "starting": "Ultron: starting up",
+        "idle": 'Friday: say "Friday"',
+        "follow": "Friday: listening for your follow-up",
+        "hearing": "Friday: hearing you",
+        "thinking": "Friday: thinking",
+        "speaking": "Friday: speaking",
+        "paused": "Friday: microphone off",
+        "error": "Friday: microphone problem (see desktop.log)",
+        "starting": "Friday: starting up",
     }
 
     def __init__(self):
@@ -960,7 +960,7 @@ class UltronApp:
                     ):  # don't read out stale reminders
                         self.mouth.say(_persona(ev["text"]))
                         if self.icon is not None:
-                            self.icon.notify(ev["text"][:250], "Ultron")
+                            self.icon.notify(ev["text"][:250], "Friday")
             except Exception:
                 pass
             time.sleep(4)
@@ -996,14 +996,14 @@ class UltronApp:
             for n in list_mics()
         ]
         return pystray.Menu(
-            Item("Open Ultron", lambda *_: open_hud(), default=True),
+            Item("Friday", lambda *_: open_hud(), default=True),
             Item(
                 "Floating widget",
                 lambda *_: self.toggle_widget(),
                 checked=lambda _i: self.s.get("widget", True),
             ),
             Item(
-                'Listening ("Ultron")',
+                'Listening ("Friday")',
                 self._toggle("listening"),
                 checked=lambda _i: self.s["listening"],
             ),
@@ -1019,7 +1019,7 @@ class UltronApp:
                 checked=lambda _i: autostart_on(),
             ),
             pystray.Menu.SEPARATOR,
-            Item("Quit Ultron", self.quit),
+            Item("Quit Friday", self.quit),
         )
 
     def toggle_widget(self) -> None:
@@ -1039,7 +1039,7 @@ class UltronApp:
         self.set_state("idle")
         threading.Thread(target=self._events, daemon=True, name="ultron-events").start()
         threading.Thread(target=self.ears.run, daemon=True, name="ultron-ears").start()
-        self.mouth.say("Ultron online.")
+        self.mouth.say("Friday online.")
 
     def run(self) -> None:
         import pystray
@@ -1047,7 +1047,7 @@ class UltronApp:
         self.icon = pystray.Icon(
             "ultron",
             self._image(self.COLORS["starting"]),
-            "Ultron: starting up",
+            "Friday: starting up",
             self.menu(),
         )
         threading.Thread(target=self._boot, daemon=True, name="ultron-boot").start()
@@ -1071,9 +1071,9 @@ def watchdog() -> None:
             return
         now = time.time()
         crashes = [t for t in crashes if now - t < 300] + [now]
-        log.error("Ultron desktop exited with code %#x; restarting", rc & 0xFFFFFFFF)
+        log.error("Friday desktop exited with code %#x; restarting", rc & 0xFFFFFFFF)
         if len(crashes) > 5:  # crashing over and over: stop instead of looping forever
-            log.error("Ultron desktop keeps crashing; giving up")
+            log.error("Friday desktop keeps crashing; giving up")
             return
         args = [a for a in args if a != "--open"]  # the window is already open
         time.sleep(3)
@@ -1107,20 +1107,20 @@ def main() -> None:
     try:
         UltronApp().run()
     except Exception:
-        log.exception("Ultron desktop crashed")
+        log.exception("Friday desktop crashed")
         raise
 
 
 if __name__ == "__main__":
     if "--check" in sys.argv:  # quick self-check, no mic or tray
         assert (
-            _WAKE_PREFIX.sub("", "Hey Ultron, what's the time?").strip()
+            _WAKE_PREFIX.sub("", "Hey Friday, what's the time?").strip()
             == "what's the time?"
         )
         assert (
-            _WAKE_PREFIX.match(" He Ultron")
-            and _WAKE_PREFIX.match("Altron.")
-            and not _WAKE_PREFIX.match("Ultraviolet light")
+            _WAKE_PREFIX.match(" He Friday")
+            and _WAKE_PREFIX.match("Fry day.")
+            and not _WAKE_PREFIX.match("Fridge magnet")
         )
         assert _HALLUCINATION.match("Thank you.") and not _HALLUCINATION.match(
             "thank you for the help"

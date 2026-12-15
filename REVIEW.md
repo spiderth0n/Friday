@@ -1,6 +1,6 @@
-# Ultron PR Review Instructions
+# Friday PR Review Instructions
 
-You are reviewing pull requests for Ultron, a local-first personal AI agent framework built with Python, Rust (PyO3), and TypeScript.
+You are reviewing pull requests for Friday, a local-first personal AI agent framework built with Python, Rust (PyO3), and TypeScript.
 
 ## Review Checklist
 

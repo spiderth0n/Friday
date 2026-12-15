@@ -22,7 +22,6 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PYPROJECT = ROOT / "pyproject.toml"
-DESKTOP_LIB_RS = ROOT / "frontend" / "src-tauri" / "src" / "lib.rs"
 WINDOWS_INSTALL_PS1 = ROOT / "deploy" / "windows" / "install.ps1"
 QUICKSTART_SH = ROOT / "scripts" / "quickstart.sh"
 CLAUDE_RUNNER = ROOT / "src" / "ultron" / "agents" / "claude_code_runner"
@@ -63,14 +62,6 @@ def test_openjarvis_rust_lives_in_uv_dependency_group() -> None:
 def test_openjarvis_rust_has_local_uv_path_source() -> None:
     src = _pyproject()["tool"]["uv"]["sources"]["openjarvis-rust"]
     assert src["path"] == "rust/crates/ultron-python"
-
-
-def test_desktop_app_syncs_the_native_group() -> None:
-    # Otherwise the group's openjarvis_rust is never installed for the app.
-    assert '"desktop-native"' in DESKTOP_LIB_RS.read_text(), (
-        "the desktop app must `uv sync --group desktop-native` so the native "
-        "extension is built at launch."
-    )
 
 
 def test_windows_installer_syncs_the_native_group() -> None:

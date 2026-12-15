@@ -1,5 +1,5 @@
 /**
- * Ultron WhatsApp Baileys Bridge
+ * Friday WhatsApp Baileys Bridge
  *
  * JSON-line protocol on stdio:
  *

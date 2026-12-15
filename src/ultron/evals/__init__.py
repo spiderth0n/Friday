@@ -1,1 +1,1 @@
-"""Ultron Evaluation Framework."""
+"""Friday Evaluation Framework."""

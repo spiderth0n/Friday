@@ -3,7 +3,7 @@
 The task scheduler lets you run agent queries automatically on a schedule -- once at a future time, on a recurring interval, or via a cron expression. Scheduled tasks are persisted in SQLite so they survive process restarts, and execution is handled by a background daemon thread that polls for due tasks every 60 seconds.
 
 !!! note "Optional component"
-    The scheduler is a standalone module (`ultron.scheduler`). It is not wired into the default `Ultron` / `UltronSystem` startup. You enable it explicitly via `SystemBuilder` or by starting the CLI daemon with `ultron scheduler start`.
+    The scheduler is a standalone module (`ultron.scheduler`). It is not wired into the default `Friday` / `UltronSystem` startup. You enable it explicitly via `SystemBuilder` or by starting the CLI daemon with `ultron scheduler start`.
 
 ---
 

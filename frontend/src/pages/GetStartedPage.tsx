@@ -199,7 +199,7 @@ function HostedView() {
         <Sparkles size={32} />
       </div>
       <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
-        Ultron
+        Friday
       </h1>
       <p
         className="text-sm mb-6 leading-relaxed max-w-md mx-auto"
@@ -263,7 +263,7 @@ function DesktopView() {
           <Sparkles size={32} />
         </div>
         <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
-          Ultron Desktop
+          Friday Desktop
         </h1>
         <p
           className="text-sm mb-4 leading-relaxed max-w-md mx-auto"
@@ -276,7 +276,7 @@ function DesktopView() {
           className="inline-block text-[11px] font-mono px-2.5 py-1 rounded-full"
           style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text-tertiary)' }}
         >
-          v2.8
+          based on Open Ultron / OpenJarvis
         </span>
       </div>
 
@@ -336,7 +336,7 @@ function SelfHostedView() {
           <Sparkles size={32} />
         </div>
         <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>
-          Ultron
+          Friday
         </h1>
         <p
           className="text-sm mb-4 leading-relaxed max-w-md mx-auto"
@@ -349,55 +349,8 @@ function SelfHostedView() {
           className="inline-block text-[11px] font-mono px-2.5 py-1 rounded-full"
           style={{ background: 'var(--color-bg-tertiary)', color: 'var(--color-text-tertiary)' }}
         >
-          v2.8
+          based on Open Ultron / OpenJarvis
         </span>
-      </div>
-
-      {/* Desktop Download */}
-      <div className="mb-10">
-        <div
-          className="rounded-xl p-8 text-center"
-          style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
-        >
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <Monitor size={18} style={{ color: 'var(--color-text-secondary)' }} />
-            <h2 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
-              Desktop App
-            </h2>
-          </div>
-          <p className="text-xs mb-6" style={{ color: 'var(--color-text-tertiary)' }}>
-            One-click install. Bundles Ollama and the server &mdash; no setup required.
-          </p>
-
-          <a
-            href={`${GITHUB_BASE}/${primary.file}`}
-            className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-medium transition-opacity cursor-pointer"
-            style={{ background: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-          >
-            <Download size={18} />
-            Download for {primary.label}
-          </a>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <span className="text-[11px]" style={{ color: 'var(--color-text-tertiary)' }}>
-              Or
-            </span>
-            {others.map((p) => (
-              <a
-                key={p.id}
-                href={`${GITHUB_BASE}/${p.file}`}
-                className="text-[11px] underline underline-offset-2 transition-colors"
-                style={{ color: 'var(--color-text-secondary)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-accent)')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-secondary)')}
-              >
-                {p.shortLabel}
-              </a>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* CLI + Browser sections */}
@@ -406,7 +359,7 @@ function SelfHostedView() {
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
             Clone and install (Python 3.10+ required):
           </p>
-          <CodeBlock code={"git clone https://github.com/codeWithNitish01/OpenUltron.git\ncd OpenUltron\nuv sync"} />
+          <CodeBlock code={"git clone https://github.com/spiderth0n/Friday.git\ncd Friday\nuv sync"} />
           <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
             Then get started:
           </p>
@@ -417,7 +370,7 @@ function SelfHostedView() {
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
             Launch the API server to get the full UI in your browser:
           </p>
-          <CodeBlock code={"git clone https://github.com/codeWithNitish01/OpenUltron.git\ncd OpenUltron\nuv sync --extra desktop\nultron serve --port 8000"} />
+          <CodeBlock code={"git clone https://github.com/spiderth0n/Friday.git\ncd Friday\nuv sync --extra desktop\nultron serve --port 8000"} />
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
             The chat, dashboard, energy profiling, and cost comparison all run
             locally on your machine.
@@ -428,7 +381,7 @@ function SelfHostedView() {
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
             Deploy with Docker Compose for a zero-setup hosted instance:
           </p>
-          <CodeBlock code={"git clone https://github.com/codeWithNitish01/OpenUltron.git\ncd OpenUltron\ndocker compose -f deploy/docker/docker-compose.yml up -d"} />
+          <CodeBlock code={"git clone https://github.com/spiderth0n/Friday.git\ncd Friday\n./friday up"} />
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
             This starts both the API server and Ollama. The web UI is bundled and
             served automatically at port 8000.

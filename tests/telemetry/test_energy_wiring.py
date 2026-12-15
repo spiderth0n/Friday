@@ -350,7 +350,7 @@ class TestSdkWiring:
             j.close()
 
     def test_energy_monitor_stored(self, tmp_path):
-        """Energy monitor is created and stored on Ultron instance."""
+        """Energy monitor is created and stored on Friday instance."""
         from ultron.sdk import Ultron
 
         engine = _mock_engine()

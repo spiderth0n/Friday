@@ -41,7 +41,7 @@ cancelled input leaves sharing off. See [Telemetry](../telemetry.md) for details
 | Phase | Step | Where |
 |---|---|---|
 | Foreground | Install `uv` (Python package manager) | `~/.cargo/bin/` or `~/.local/bin/` |
-| Foreground | Clone Ultron repo | `~/.openjarvis/src/` |
+| Foreground | Clone Friday repo | `~/.openjarvis/src/` |
 | Foreground | Create Python 3.11 venv | `~/.openjarvis/.venv/` |
 | Foreground | `uv pip install -e .` (editable install) | venv |
 | Foreground | Install Ollama | system default |
@@ -108,7 +108,7 @@ ultron self-update
 ```
 
 Fetches release-tag history, pulls the latest source with a fast-forward-only
-update, and rebuilds Ultron in the Python environment that launched Ultron.
+update, and rebuilds Friday in the Python environment that launched Friday.
 Previously installed extras are preserved. Older shallow installs are repaired
 automatically so `ultron --version` reports a version derived from release tags.
 

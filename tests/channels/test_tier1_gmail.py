@@ -188,8 +188,8 @@ class TestLive:
 
         result = ch.send(
             recipient,
-            "Ultron Gmail channel test message",
-            metadata={"subject": "Ultron Test"},
+            "Friday Gmail channel test message",
+            metadata={"subject": "Friday Test"},
         )
         assert result is True
         ch.disconnect()

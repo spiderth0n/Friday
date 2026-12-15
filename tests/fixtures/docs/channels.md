@@ -1,6 +1,6 @@
 # Channel Integrations
 
-Ultron ships adapters for many messaging platforms.
+Friday ships adapters for many messaging platforms.
 
 ## Telegram
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ── Ultron: launch Claude via the cloud engine ────────────────────
+# ── Friday: launch Claude via the cloud engine ────────────────────
 # Claude is a proprietary Anthropic model with no public weights, so it
-# cannot be served by Ollama. This script routes through Ultron's
+# cannot be served by Ollama. This script routes through Friday's
 # ``cloud`` engine, which speaks the Anthropic API directly.
 #
 # Usage:

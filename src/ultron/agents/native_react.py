@@ -1,6 +1,6 @@
 """NativeReActAgent -- Thought-Action-Observation loop agent.
 
-Renamed from ``ReActAgent`` to clarify this is Ultron's native
+Renamed from ``ReActAgent`` to clarify this is Friday's native
 implementation, not an integration with an external project.
 """
 

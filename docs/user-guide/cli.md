@@ -1,11 +1,11 @@
 # CLI Reference
 
-Ultron provides a command-line interface through the `ultron` command. Built on [Click](https://click.palletsprojects.com/), it offers subcommands for querying models, managing memory, running benchmarks, and serving an OpenAI-compatible API.
+Friday provides a command-line interface through the `ultron` command. Built on [Click](https://click.palletsprojects.com/), it offers subcommands for querying models, managing memory, running benchmarks, and serving an OpenAI-compatible API.
 
 ## Global Options
 
 ```bash
-ultron --version   # Print the Ultron version
+ultron --version   # Print the Friday version
 ultron --help      # Show top-level help with all subcommands
 ```
 
@@ -145,7 +145,7 @@ ULTRON_NUM_CTX=8192 ultron ask --screen "What's on my screen?"
 ```
 
 !!! note "Keep vision on-device"
-    Images are sensitive. Ultron prints a privacy warning before sending
+    Images are sensitive. Friday prints a privacy warning before sending
     an image to a non-local engine, so a screenshot never leaves your machine
     unnoticed. Use a local engine (e.g. `ollama` with `gemma3:4b`) to keep
     vision fully local.
@@ -246,7 +246,7 @@ ultron model pull qwen3:8b
 
 ## `ultron pearl`
 
-Access Pearl's native node, wallet, and RPC tools from the Ultron CLI.
+Access Pearl's native node, wallet, and RPC tools from the Friday CLI.
 
 ```bash
 ultron pearl doctor
@@ -259,7 +259,7 @@ ultron pearl address
 All Pearl wrapper commands use the `ultron pearl <command>` shape. The
 pass-through commands map to Pearl's native binaries:
 
-| Ultron command | Pearl binary | Use |
+| Friday command | Pearl binary | Use |
 |--------------------|--------------|-----|
 | `ultron pearl doctor` | n/a | Check whether `pearld`, `oyster`, and `prlctl` are discoverable |
 | `ultron pearl node` | `pearld` | Run the Pearl full node |
@@ -429,7 +429,7 @@ ultron channel list
 Send a message to a specific channel.
 
 ```bash
-ultron channel send slack "Hello from Ultron!"
+ultron channel send slack "Hello from Friday!"
 ultron channel send discord "Build complete"
 ```
 

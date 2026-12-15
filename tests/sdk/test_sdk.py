@@ -1,4 +1,4 @@
-"""Tests for the Python SDK — Ultron class and MemoryHandle."""
+"""Tests for the Python SDK — Friday class and MemoryHandle."""
 
 from __future__ import annotations
 

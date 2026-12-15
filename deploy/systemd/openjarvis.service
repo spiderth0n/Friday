@@ -1,5 +1,5 @@
 [Unit]
-Description=Ultron API Server
+Description=Friday API Server
 After=network.target
 
 [Service]

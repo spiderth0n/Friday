@@ -7,7 +7,7 @@ search:
 
 # Python SDK
 
-The Ultron Python SDK provides a high-level interface for interacting with local inference engines, managing memory, and running agent workflows. The primary entry point is the `Ultron` class.
+The Friday Python SDK provides a high-level interface for interacting with local inference engines, managing memory, and running agent workflows. The primary entry point is the `Friday` class.
 
 ## Installation
 
@@ -30,7 +30,7 @@ j.close()
 
 ---
 
-## Ultron Class
+## Friday Class
 
 ### Constructor
 
@@ -74,7 +74,7 @@ j = Ultron(config_path="/path/to/config.toml")
 | Property  | Type           | Description                       |
 |-----------|----------------|-----------------------------------|
 | `config`  | `UltronConfig` | The active configuration object   |
-| `version` | `str`          | The Ultron version string     |
+| `version` | `str`          | The Friday version string     |
 | `memory`  | `MemoryHandle` | Proxy for memory operations       |
 
 ---
@@ -218,7 +218,7 @@ Available tools: `calculator`, `think`, `retrieval`, `llm`, `file_read`
 
 ## MemoryHandle
 
-The `Ultron.memory` attribute provides a `MemoryHandle` for document indexing, search, and statistics. The memory backend is lazily initialized on first use.
+The `Friday.memory` attribute provides a `MemoryHandle` for document indexing, search, and statistics. The memory backend is lazily initialized on first use.
 
 ### `index()`
 
@@ -326,14 +326,14 @@ print(engines)  # ["ollama", "vllm", "llamacpp", ...]
 
 ### `close()`
 
-Release all resources held by the `Ultron` instance, including the memory backend, telemetry store, and engine connection.
+Release all resources held by the `Friday` instance, including the memory backend, telemetry store, and engine connection.
 
 ```python
 j.close()
 ```
 
 !!! tip "Context Manager Pattern"
-    While `Ultron` does not implement `__enter__`/`__exit__` directly, you should always call `close()` when done to free database connections and other resources:
+    While `Friday` does not implement `__enter__`/`__exit__` directly, you should always call `close()` when done to free database connections and other resources:
 
     ```python
     j = Ultron()
